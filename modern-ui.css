@@ -325,23 +325,23 @@ textarea {
 }
 
 .status-option-modern:hover {
-    border-color: #6366f1;
+    border-color: var(--status-color, #6366f1);
     background: #f9fafb;
     transform: translateX(2px);
 }
 
 .status-option-modern:hover::before {
-    background: #6366f1;
+    background: var(--status-color, #6366f1);
 }
 
 .status-option-modern.current {
-    border-color: #6366f1;
-    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-color: var(--status-color, #6366f1);
+    background: var(--status-bg, linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%));
     font-weight: 600;
 }
 
 .status-option-modern.current::before {
-    background: #6366f1;
+    background: var(--status-color, #6366f1);
 }
 
 .status-icon-modern {

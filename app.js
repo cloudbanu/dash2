@@ -2785,6 +2785,15 @@ function createWorkCard(work) {
         'Completed': 'bg-green-100 text-green-800'
     };
 
+    const statusRingColors = {
+        'Pending': 'hover:ring-orange-200',
+        'Outsource': 'hover:ring-blue-200',
+        'Proof': 'hover:ring-purple-200',
+        'Delivery': 'hover:ring-teal-200',
+        'Unpaid': 'hover:ring-red-200',
+        'Completed': 'hover:ring-green-200'
+    };
+
     const isUpdating = statusUpdateInProgress.has(work.id);
 
     // Filter out year from deadlineText (User request)
@@ -2808,7 +2817,7 @@ function createWorkCard(work) {
             <div class="flex justify-between items-start mb-2">
                 <span class="text-xs font-semibold tracking-wide uppercase text-gray-500 bg-gray-50 px-2 py-0.5 rounded-md truncate max-w-[60%]">${work.category || 'No Category'}</span>
                 
-                 <button class="status-button flex items-center gap-1 pl-2.5 pr-1.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide transition-all ${statusColors[work.status] || 'bg-gray-100 text-gray-700'} ${isUpdating ? 'opacity-50' : 'hover:ring-2 hover:ring-offset-1 hover:ring-indigo-100'}" 
+                 <button class="status-button flex items-center gap-1 pl-2.5 pr-1.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide transition-all ${statusColors[work.status] || 'bg-gray-100 text-gray-700'} ${isUpdating ? 'opacity-50' : `hover:ring-2 hover:ring-offset-1 ${statusRingColors[work.status] || 'hover:ring-gray-200'}`}" 
                         onclick="event.stopPropagation(); ${!isUpdating ? `showStatusDropdown(${work.id}, '${work.status}', this)` : ''}"
                         ${isUpdating ? 'disabled' : ''}>
                     <span>${isUpdating ? '...' : work.status}</span>
@@ -2883,6 +2892,15 @@ function createWorkCard_OLD(work) {
         'Delivery': 'bg-teal-100 text-teal-800',
         'Unpaid': 'bg-red-100 text-red-800',
         'Completed': 'bg-green-100 text-green-800'
+    };
+
+    const statusRingColors = {
+        'Pending': 'hover:ring-orange-200',
+        'Outsource': 'hover:ring-blue-200',
+        'Proof': 'hover:ring-purple-200',
+        'Delivery': 'hover:ring-teal-200',
+        'Unpaid': 'hover:ring-red-200',
+        'Completed': 'hover:ring-green-200'
     };
 
     const isUpdating = statusUpdateInProgress.has(work.id);
@@ -3081,6 +3099,15 @@ function showWorkDetails(workId) {
         'Delivery': 'bg-teal-100 text-teal-800',
         'Unpaid': 'bg-red-100 text-red-800',
         'Completed': 'bg-green-100 text-green-800'
+    };
+
+    const statusRingColors = {
+        'Pending': 'hover:ring-orange-200',
+        'Outsource': 'hover:ring-blue-200',
+        'Proof': 'hover:ring-purple-200',
+        'Delivery': 'hover:ring-teal-200',
+        'Unpaid': 'hover:ring-red-200',
+        'Completed': 'hover:ring-green-200'
     };
 
     const isOverdueWork = isOverdue(work);

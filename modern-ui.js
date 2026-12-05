@@ -63,6 +63,7 @@ function showModernStatusModal(workId, currentStatus, buttonElement) {
         <div class="status-options-container">
             ${statusOptions.map(option => `
                 <div class="status-option-modern ${option.value === currentStatus ? 'current' : ''}"
+                     style="--status-color: ${option.color}; --status-bg: ${option.bg};"
                      onclick="handleStatusChange(${workId}, '${option.value}', this)"
                      data-status="${option.value}">
                     <div class="status-icon-modern" style="background: ${option.bg}; color: ${option.color}">
@@ -72,7 +73,7 @@ function showModernStatusModal(workId, currentStatus, buttonElement) {
                         <div class="status-label">${option.value}</div>
                     </div>
                     ${option.value === currentStatus ?
-            '<svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>'
+            `<svg class="w-4 h-4 flex-shrink-0" style="color: ${option.color}" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>`
             : ''}
                 </div>
             `).join('')}
