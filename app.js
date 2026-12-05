@@ -2015,9 +2015,9 @@ function updateMemberTiles() {
     let baseWorks = works;
 
     if (currentWorkViewMode === 'active') {
-        baseWorks = works.filter(w => w.status !== 'Completed' && w.status !== 'Unpaid');
-    } else if (currentWorkViewMode === 'ready') {
-        baseWorks = works.filter(w => w.status === 'Ready');
+        baseWorks = works.filter(w => w.status !== 'Completed' && w.status !== 'Unpaid' && w.status !== 'Delivery');
+    } else if (currentWorkViewMode === 'delivery') {
+        baseWorks = works.filter(w => w.status === 'Delivery');
     } else if (currentWorkViewMode === 'unpaid') {
         baseWorks = works.filter(w => w.status === 'Unpaid');
     } else if (currentWorkViewMode === 'completed') {
@@ -2106,10 +2106,10 @@ function setWorkViewMode(mode) {
         showCompletedWorks = false;
         showUnpaidWorks = false;
         currentFilters.status = 'all';
-    } else if (mode === 'ready') {
+    } else if (mode === 'delivery') {
         showCompletedWorks = false;
         showUnpaidWorks = false;
-        currentFilters.status = 'Ready';
+        currentFilters.status = 'Delivery';
         resetMemberFilterToAll();
     } else if (mode === 'unpaid') {
         showUnpaidWorks = true;
@@ -2146,9 +2146,9 @@ function updateWorkViewTabsUI() {
             inactiveBadgeClasses: ['bg-blue-100', 'text-blue-700']
         },
         {
-            mode: 'ready',
-            btn: document.getElementById('viewReadyBtn'),
-            badge: document.getElementById('readyBadgeCount'),
+            mode: 'delivery',
+            btn: document.getElementById('viewDeliveryBtn'),
+            badge: document.getElementById('deliveryBadgeCount'),
             activeBtnClasses: ['active', 'bg-teal-600', 'text-white', 'shadow-sm'],
             inactiveIconClass: 'text-teal-500',
             inactiveBadgeClasses: ['bg-teal-100', 'text-teal-700']
@@ -2208,20 +2208,20 @@ function updateWorkViewTabsUI() {
     });
 
     const allCount = works.length;
-    const activeCount = works.filter(w => w.status !== 'Completed' && w.status !== 'Unpaid').length;
-    const readyCount = works.filter(w => w.status === 'Ready').length;
+    const activeCount = works.filter(w => w.status !== 'Completed' && w.status !== 'Unpaid' && w.status !== 'Delivery').length;
+    const deliveryCount = works.filter(w => w.status === 'Delivery').length;
     const unpaidCount = works.filter(w => w.status === 'Unpaid').length;
     const completedCount = works.filter(w => w.status === 'Completed').length;
 
     const allBadge = document.getElementById('allBadgeCount');
     const activeBadge = document.getElementById('activeBadgeCount');
-    const readyBadge = document.getElementById('readyBadgeCount');
+    const deliveryBadge = document.getElementById('deliveryBadgeCount');
     const unpaidBadge = document.getElementById('unpaidBadgeCount');
     const completedBadge = document.getElementById('completedBadgeCount');
 
     if (allBadge) allBadge.textContent = isWorksLoaded ? allCount : '...';
     if (activeBadge) activeBadge.textContent = isWorksLoaded ? activeCount : '...';
-    if (readyBadge) readyBadge.textContent = isWorksLoaded ? readyCount : '...';
+    if (deliveryBadge) deliveryBadge.textContent = isWorksLoaded ? deliveryCount : '...';
     if (unpaidBadge) unpaidBadge.textContent = isWorksLoaded ? unpaidCount : '...';
     if (completedBadge) completedBadge.textContent = isWorksLoaded ? completedCount : '...';
 }
@@ -2231,8 +2231,8 @@ function goToWorksWithFilter(filterType) {
 
     if (filterType === 'Completed') {
         setWorkViewMode('completed');
-    } else if (filterType === 'Ready') {
-        setWorkViewMode('ready');
+    } else if (filterType === 'Delivery') {
+        setWorkViewMode('delivery');
     } else if (filterType === 'Unpaid') {
         setWorkViewMode('unpaid');
     } else if (filterType === 'today') {
@@ -2505,7 +2505,7 @@ async function refreshWorks(retries = 3) {
 
         works = allWorks;
         totalWorksCount = works.length;
-        activeWorksCount = works.filter(w => ['Pending', 'Outsource', 'Proof', 'Ready'].includes(w.status)).length;
+        activeWorksCount = works.filter(w => ['Pending', 'Outsource', 'Proof'].includes(w.status)).length;
         unpaidWorksCount = works.filter(w => w.status === 'Unpaid').length;
         completedWorksCount = works.filter(w => w.status === 'Completed').length;
         dueTodayWorksCount = works.filter(w => w.deadline === todayStr && w.status !== 'Completed').length;
@@ -2534,9 +2534,9 @@ function filterWorks() {
 
     // Handle view mode filter first
     if (currentWorkViewMode === 'active') {
-        filteredWorks = filteredWorks.filter(work => work.status !== 'Completed' && work.status !== 'Unpaid');
-    } else if (currentWorkViewMode === 'ready') {
-        filteredWorks = filteredWorks.filter(work => work.status === 'Ready');
+        filteredWorks = filteredWorks.filter(work => work.status !== 'Completed' && work.status !== 'Unpaid' && work.status !== 'Delivery');
+    } else if (currentWorkViewMode === 'delivery') {
+        filteredWorks = filteredWorks.filter(work => work.status === 'Delivery');
     } else if (currentWorkViewMode === 'unpaid') {
         filteredWorks = filteredWorks.filter(work => work.status === 'Unpaid');
     } else if (currentWorkViewMode === 'completed') {
@@ -2780,7 +2780,7 @@ function createWorkCard(work) {
         'Pending': 'bg-orange-100 text-orange-800',
         'Outsource': 'bg-blue-100 text-blue-800',
         'Proof': 'bg-purple-100 text-purple-800',
-        'Ready': 'bg-teal-100 text-teal-800',
+        'Delivery': 'bg-teal-100 text-teal-800',
         'Unpaid': 'bg-red-100 text-red-800',
         'Completed': 'bg-green-100 text-green-800'
     };
@@ -2880,7 +2880,7 @@ function createWorkCard_OLD(work) {
         'Pending': 'bg-orange-100 text-orange-800',
         'Outsource': 'bg-blue-100 text-blue-800',
         'Proof': 'bg-purple-100 text-purple-800',
-        'Ready': 'bg-teal-100 text-teal-800',
+        'Delivery': 'bg-teal-100 text-teal-800',
         'Unpaid': 'bg-red-100 text-red-800',
         'Completed': 'bg-green-100 text-green-800'
     };
@@ -2978,9 +2978,9 @@ function showStatusDropdown(workId, currentStatus, buttonElement) {
 
         const statusOptions = [
             { value: 'Pending', color: 'bg-orange-100 text-orange-800', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>' },
-            { value: 'Outsource', color: 'bg-blue-100 text-blue-800', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>' },
             { value: 'Proof', color: 'bg-purple-100 text-purple-800', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>' },
-            { value: 'Ready', color: 'bg-teal-100 text-teal-800', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>' },
+            { value: 'Outsource', color: 'bg-blue-100 text-blue-800', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>' },
+            { value: 'Delivery', color: 'bg-teal-100 text-teal-800', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>' },
             { value: 'Unpaid', color: 'bg-red-100 text-red-800', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>' },
             { value: 'Completed', color: 'bg-green-100 text-green-800', icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>' }
         ];
@@ -3078,7 +3078,7 @@ function showWorkDetails(workId) {
         'Pending': 'bg-orange-100 text-orange-800',
         'Outsource': 'bg-blue-100 text-blue-800',
         'Proof': 'bg-purple-100 text-purple-800',
-        'Ready': 'bg-teal-100 text-teal-800',
+        'Delivery': 'bg-teal-100 text-teal-800',
         'Unpaid': 'bg-red-100 text-red-800',
         'Completed': 'bg-green-100 text-green-800'
     };
@@ -3423,7 +3423,7 @@ function updateRecentActivity() {
             'Pending': 'bg-orange-100 text-orange-800',
             'Outsource': 'bg-blue-100 text-blue-800',
             'Proof': 'bg-purple-100 text-purple-800',
-            'Ready': 'bg-teal-100 text-teal-800',
+            'Delivery': 'bg-teal-100 text-teal-800',
             'Unpaid': 'bg-red-100 text-red-800',
             'Completed': 'bg-green-100 text-green-800'
         };
