@@ -142,9 +142,9 @@ document.addEventListener('DOMContentLoaded', async function () {
         { id: '1', name: 'Irshad', role: 'Administrator', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/irshad.jpg', is_active: true },
         { id: '2', name: 'Niyas', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/niyas.jpg', is_active: true },
         { id: '3', name: 'Muhammed', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/muhammed.jpg', is_active: true },
-        { id: '4', name: 'Noora', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/noora.jpg', is_active: true },
-        { id: '5', name: 'Nihana', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/Nihana.jpg', is_active: true },
-        { id: '6', name: 'Najil', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/najil.jpg', is_active: true },
+        { id: '4', name: 'Noora', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/noora.jpg', is_active: false },
+        { id: '5', name: 'Nihana', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/Nihana.jpg', is_active: false },
+        { id: '6', name: 'Najil', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/najil.jpg', is_active: false },
         { id: '7', name: 'Safvan', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/safvan.jpg', is_active: true }
     ];
 
@@ -3596,7 +3596,7 @@ function renderStaffSelection(containerId, inputId) {
     const sortedStaff = getSortedStaffList(staffList);
     const activeStaff = (sortedStaff && sortedStaff.length > 0) 
         ? sortedStaff.filter(s => s.is_active !== false).map(s => s.name)
-        : ['Irshad', 'Niyas', 'Muhammed', 'Noora', 'Nihana', 'Najil', 'Safvan'];
+        : ['Irshad', 'Niyas', 'Muhammed', 'Safvan'];
     const staffMembers = activeStaff;
 
     staffMembers.forEach(name => {
@@ -3994,9 +3994,9 @@ async function refreshStaffList() {
                 { id: '1', name: 'Irshad', role: 'Administrator', avatar: 'irshad.jpg', is_active: true },
                 { id: '2', name: 'Niyas', role: 'Staff', avatar: 'niyas.jpg', is_active: true },
                 { id: '3', name: 'Muhammed', role: 'Staff', avatar: 'muhammed.jpg', is_active: true },
-                { id: '4', name: 'Noora', role: 'Staff', avatar: 'noora.jpg', is_active: true },
-                { id: '5', name: 'Nihana', role: 'Staff', avatar: 'Nihana.jpg', is_active: true },
-                { id: '6', name: 'Najil', role: 'Staff', avatar: 'najil.jpg', is_active: true },
+                { id: '4', name: 'Noora', role: 'Staff', avatar: 'noora.jpg', is_active: false },
+                { id: '5', name: 'Nihana', role: 'Staff', avatar: 'Nihana.jpg', is_active: false },
+                { id: '6', name: 'Najil', role: 'Staff', avatar: 'najil.jpg', is_active: false },
                 { id: '7', name: 'Safvan', role: 'Staff', avatar: 'safvan.jpg', is_active: true }
             ];
         }
@@ -4035,9 +4035,9 @@ function renderLoginProfiles() {
         { id: '1', name: 'Irshad', role: 'Administrator', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/irshad.jpg', is_active: true },
         { id: '2', name: 'Niyas', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/niyas.jpg', is_active: true },
         { id: '3', name: 'Muhammed', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/muhammed.jpg', is_active: true },
-        { id: '4', name: 'Noora', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/noora.jpg', is_active: true },
-        { id: '5', name: 'Nihana', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/Nihana.jpg', is_active: true },
-        { id: '6', name: 'Najil', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/najil.jpg', is_active: true },
+        { id: '4', name: 'Noora', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/noora.jpg', is_active: false },
+        { id: '5', name: 'Nihana', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/Nihana.jpg', is_active: false },
+        { id: '6', name: 'Najil', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/najil.jpg', is_active: false },
         { id: '7', name: 'Safvan', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/safvan.jpg', is_active: true }
     ];
 
@@ -4077,9 +4077,9 @@ function renderMemberTiles() {
         { id: '1', name: 'Irshad', role: 'Administrator', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/irshad.jpg', is_active: true },
         { id: '2', name: 'Niyas', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/niyas.jpg', is_active: true },
         { id: '3', name: 'Muhammed', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/muhammed.jpg', is_active: true },
-        { id: '4', name: 'Noora', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/noora.jpg', is_active: true },
-        { id: '5', name: 'Nihana', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/Nihana.jpg', is_active: true },
-        { id: '6', name: 'Najil', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/najil.jpg', is_active: true },
+        { id: '4', name: 'Noora', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/noora.jpg', is_active: false },
+        { id: '5', name: 'Nihana', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/Nihana.jpg', is_active: false },
+        { id: '6', name: 'Najil', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/najil.jpg', is_active: false },
         { id: '7', name: 'Safvan', role: 'Staff', avatar: 'https://icmlxulaxsacuvlkghlz.supabase.co/storage/v1/object/public/staff-avatars/safvan.jpg', is_active: true }
     ];
 
