@@ -1,4 +1,4 @@
-const CACHE_NAME = 'work-manager-cache-v4';
+const CACHE_NAME = 'work-manager-cache-v5';
 const urlsToCache = [
   './',
   './index.html',
@@ -37,7 +37,7 @@ self.addEventListener('activate', event => {
   );
 });
 
-// Stale-while-revalidate fetch logic
+// Network-first for HTML/JS/CSS so deploys reflect immediately; cache-first for static assets
 self.addEventListener('fetch', event => {
   // Only cache GET requests and local origin calls
   if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) {
@@ -49,16 +49,35 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  const url = new URL(event.request.url);
+  const isCodeOrDoc =
+    event.request.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css');
+
+  if (isCodeOrDoc) {
+    event.respondWith(
+      fetch(event.request)
+        .then(networkResponse => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put(event.request, responseToCache);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request)
       .then(response => {
         if (response) {
-          // Fetch and update cache in background
-          fetch(event.request).then(networkResponse => {
-            if (networkResponse && networkResponse.status === 200) {
-              caches.open(CACHE_NAME).then(cache => cache.put(event.request, networkResponse));
-            }
-          }).catch(() => {});
           return response;
         }
 
