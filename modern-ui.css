@@ -13,13 +13,14 @@ body.overflow-hidden {
     overflow: hidden !important;
 }
 
-/* Allow selection in inputs and textareas */
+/* Allow selection and native touch callout (copy/paste) in inputs and textareas */
 input,
 textarea {
-    -webkit-user-select: text;
-    -moz-user-select: text;
-    -ms-user-select: text;
-    user-select: text;
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+    -webkit-touch-callout: default !important;
 }
 
 /* Custom Scrollbar Styles */
