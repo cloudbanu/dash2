@@ -591,9 +591,11 @@
         
         .image-item {
             position: relative;
-            border-radius: 0.5rem;
+            border-radius: 0.75rem;
             overflow: hidden;
             background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
         }
         
         .image-item img {
@@ -610,24 +612,29 @@
         
         .image-remove-btn {
             position: absolute;
-            top: 0.25rem;
-            right: 0.25rem;
-            background: rgba(239, 68, 68, 0.9);
+            top: 0.45rem;
+            right: 0.45rem;
+            z-index: 10;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             color: white;
-            border: none;
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
             border-radius: 50%;
-            width: 24px;
-            height: 24px;
+            width: 26px;
+            height: 26px;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            font-size: 12px;
-            transition: background 0.2s;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            transition: all 0.2s ease;
         }
         
         .image-remove-btn:hover {
-            background: #dc2626;
+            background: #ef4444;
+            border-color: white;
+            transform: scale(1.1);
         }
         
         /* UPDATED: Notification Toast Styles */
@@ -1551,42 +1558,41 @@
                         <!-- Image Upload Section with Camera Option -->
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Attach Images</label>
-                            <div class="flex gap-4 mb-4">
-                                <button type="button" onclick="document.getElementById('imageInput').click()"
-                                    class="flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
-                                        </path>
-                                    </svg>
-                                    Choose Files
-                                </button>
-                                <button type="button" onclick="document.getElementById('cameraInput').click()"
-                                    class="flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z">
-                                        </path>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                    </svg>
-                                    Take Photo
-                                </button>
-                            </div>
                             <input type="file" id="imageInput" multiple accept="image/*" style="display: none;"
                                 onchange="handleImageUpload(event)">
                             <input type="file" id="cameraInput" accept="image/*" capture="environment"
                                 style="display: none;" onchange="handleImageUpload(event)">
-                            <div class="image-upload-area" id="imageUploadArea"
-                                onclick="document.getElementById('imageInput').click()">
-                                <svg class="w-12 h-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
-                                    </path>
-                                </svg>
-                                <p class="text-gray-600 mb-2">Click to upload images or drag and drop</p>
-                                <p class="text-sm text-gray-500">PNG, JPG, GIF up to 10MB each</p>
+                            <div id="imageUploadArea"
+                                onclick="document.getElementById('imageInput').click()"
+                                class="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-gray-50 border-2 border-dashed border-gray-200 hover:border-indigo-400 hover:bg-indigo-50/30 rounded-xl transition-all cursor-pointer">
+                                <div class="flex items-center gap-2.5 pl-1 min-w-0">
+                                    <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-gray-700 truncate">Upload, drop or Ctrl+V</p>
+                                        <p class="text-[11px] text-gray-400">PNG, JPG up to 10MB</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5 flex-shrink-0" onclick="event.stopPropagation()">
+                                    <button type="button" onclick="pasteImageFromClipboard(false)"
+                                        class="px-3 py-1.5 bg-white border border-gray-200 text-gray-700 hover:text-indigo-600 hover:border-indigo-300 rounded-lg text-xs font-semibold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                        </svg>
+                                        Paste
+                                    </button>
+                                    <button type="button" onclick="document.getElementById('cameraInput').click()"
+                                        class="px-3 py-1.5 bg-white border border-gray-200 text-gray-700 hover:text-indigo-600 hover:border-indigo-300 rounded-lg text-xs font-semibold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        </svg>
+                                        Camera
+                                    </button>
+                                </div>
                             </div>
                             <div id="imagePreviewContainer" class="mt-4 image-gallery hidden">
                                 <!-- Image previews will be shown here -->
@@ -1633,10 +1639,14 @@
                                         </button>
                                     </div>
                                     <div class="w-px h-6 bg-gray-300 mx-3"></div>
-                                    <input type="date" id="workDeadline"
-                                        class="flex-1 bg-transparent border-0 p-0 text-sm font-medium text-gray-700 focus:ring-0 cursor-pointer"
-                                        onclick="try { this.showPicker(); } catch(e) {}"
-                                        onchange="updateDateButtons(this.value, 'workDateButtons')">
+                                    <input type="hidden" id="workDeadline">
+                                    <button type="button" onclick="openCustomCalendar('workDeadline', 'workDateButtons')"
+                                        class="flex-1 flex items-center justify-between gap-2 px-2.5 py-1.5 text-sm font-medium text-gray-700 hover:text-indigo-600 rounded-lg hover:bg-white/80 transition-all cursor-pointer min-w-0 outline-none focus:outline-none focus-visible:outline-none">
+                                        <span id="workDeadlineDisplay" class="truncate text-gray-400">Select date</span>
+                                        <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                        </svg>
+                                    </button>
                                 </div>
                             </div>
                             <div>
@@ -1709,33 +1719,6 @@
                                 </div>
                                 <input type="hidden" id="workDeadlineTime">
                             </div>
-                        </div>
-
-                        <!-- Custom Priority Dropdown -->
-                        <div class="custom-dropdown">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Priority</label>
-                            <button type="button" id="priorityButton" onclick="togglePriorityDropdown()"
-                                class="dropdown-button">
-                                <span id="priorityText">Medium</span>
-                                <svg class="w-5 h-5 text-gray-400 transition-transform" id="priorityIcon" fill="none"
-                                    stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M19 9l-7 7-7-7"></path>
-                                </svg>
-                            </button>
-                            <div id="priorityDropdown" class="dropdown-menu hidden animate-slide-down">
-                                <div class="dropdown-item" onclick="selectPriority('Low')">
-                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Low</span>
-                                </div>
-                                <div class="dropdown-item" onclick="selectPriority('Medium')">
-                                    <span
-                                        class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">Medium</span>
-                                </div>
-                                <div class="dropdown-item" onclick="selectPriority('High')">
-                                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">High</span>
-                                </div>
-                            </div>
-                            <input type="hidden" id="workPriority" value="Medium">
                         </div>
 
                         <div class="flex gap-4 grid-mobile-1">
@@ -2025,32 +2008,42 @@
                     <!-- Edit Image Upload Section with Camera Option -->
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Attach Images</label>
-                        <div class="flex gap-4 mb-4">
-                            <button type="button" onclick="document.getElementById('editImageInput').click()"
-                                class="flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
-                                    </path>
-                                </svg>
-                                Choose Files
-                            </button>
-                            <button type="button" onclick="document.getElementById('editCameraInput').click()"
-                                class="flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-2">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z">
-                                    </path>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                </svg>
-                                Take Photo
-                            </button>
-                        </div>
                         <input type="file" id="editImageInput" multiple accept="image/*" style="display: none;"
                             onchange="handleEditImageUpload(event)">
                         <input type="file" id="editCameraInput" accept="image/*" capture="environment"
                             style="display: none;" onchange="handleEditImageUpload(event)">
+                        <div id="editImageUploadArea"
+                            onclick="document.getElementById('editImageInput').click()"
+                            class="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-gray-50 border-2 border-dashed border-gray-200 hover:border-indigo-400 hover:bg-indigo-50/30 rounded-xl transition-all cursor-pointer">
+                            <div class="flex items-center gap-2.5 pl-1 min-w-0">
+                                <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-semibold text-gray-700 truncate">Upload, drop or Ctrl+V</p>
+                                    <p class="text-[11px] text-gray-400">PNG, JPG up to 10MB</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-shrink-0" onclick="event.stopPropagation()">
+                                <button type="button" onclick="pasteImageFromClipboard(true)"
+                                    class="px-3 py-1.5 bg-white border border-gray-200 text-gray-700 hover:text-indigo-600 hover:border-indigo-300 rounded-lg text-xs font-semibold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                    </svg>
+                                    Paste
+                                </button>
+                                <button type="button" onclick="document.getElementById('editCameraInput').click()"
+                                    class="px-3 py-1.5 bg-white border border-gray-200 text-gray-700 hover:text-indigo-600 hover:border-indigo-300 rounded-lg text-xs font-semibold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    </svg>
+                                    Camera
+                                </button>
+                            </div>
+                        </div>
                         <div id="editImagePreviewContainer" class="mt-4 image-gallery">
                             <!-- Existing and new image previews will be shown here -->
                         </div>
@@ -2098,10 +2091,14 @@
                                     </button>
                                 </div>
                                 <div class="w-px h-6 bg-gray-300 mx-3"></div>
-                                <input type="date" id="editWorkDeadline"
-                                    class="flex-1 bg-transparent border-0 p-0 text-sm font-medium text-gray-700 focus:ring-0 cursor-pointer"
-                                    onclick="try { this.showPicker(); } catch(e) {}"
-                                    onchange="updateDateButtons(this.value, 'editWorkDateButtons')">
+                                <input type="hidden" id="editWorkDeadline">
+                                <button type="button" onclick="openCustomCalendar('editWorkDeadline', 'editWorkDateButtons')"
+                                    class="flex-1 flex items-center justify-between gap-2 px-2.5 py-1.5 text-sm font-medium text-gray-700 hover:text-indigo-600 rounded-lg hover:bg-white/80 transition-all cursor-pointer min-w-0 outline-none focus:outline-none focus-visible:outline-none">
+                                    <span id="editWorkDeadlineDisplay" class="truncate text-gray-400">Select date</span>
+                                    <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
+                                </button>
                             </div>
                         </div>
                         <div>
@@ -2176,15 +2173,6 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Priority</label>
-                        <select id="editWorkPriority"
-                            class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 transition-all outline-none font-medium text-gray-800 appearance-none">
-                            <option value="Low">Low</option>
-                            <option value="Medium">Medium</option>
-                            <option value="High">High</option>
-                        </select>
-                    </div>
                 </form>
             </div>
 

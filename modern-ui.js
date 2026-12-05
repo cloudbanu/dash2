@@ -229,18 +229,22 @@ function selectTimeOption(value, containerId, force = false) {
     // Normalize value (handle HH:mm:ss -> HH:mm)
     const normalizedValue = (value && value.length >= 5) ? value.substring(0, 5) : value;
 
-    // Check if date is selected first
+    // Auto-select Today if no date is selected yet
     const isEdit = containerId.includes('edit');
     const dateInputId = isEdit ? 'editWorkDeadline' : 'workDeadline';
-    const dateValue = document.getElementById(dateInputId)?.value;
+    const dateButtonsId = isEdit ? 'editWorkDateButtons' : 'workDateButtons';
+    const dateInput = document.getElementById(dateInputId);
 
-    if (!dateValue && value !== '' && !force) {
-        if (typeof showNotification === 'function') {
-            showNotification('Please select a date first!', 'warning');
+    if (dateInput && !dateInput.value && value !== '' && !force) {
+        if (typeof window.setDeadlineDate === 'function') {
+            window.setDeadlineDate('today', dateInputId, dateButtonsId);
         } else {
-            alert('Please select a date first!');
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            dateInput.value = `${yyyy}-${mm}-${dd}`;
         }
-        return;
     }
 
     // Get the container - could be the grid itself or parent

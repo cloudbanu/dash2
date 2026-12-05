@@ -720,39 +720,103 @@ function closeProfileDropdown(event) {
 // == IMAGE UPLOAD FUNCTIONALITY ==
 function setupImageUpload() {
     const uploadArea = document.getElementById('imageUploadArea');
+    const editUploadArea = document.getElementById('editImageUploadArea');
 
     if (uploadArea) {
         uploadArea.addEventListener('dragover', handleDragOver);
         uploadArea.addEventListener('dragleave', handleDragLeave);
-        uploadArea.addEventListener('drop', handleDrop);
+        uploadArea.addEventListener('drop', (e) => handleDrop(e, false));
+    }
+
+    if (editUploadArea) {
+        editUploadArea.addEventListener('dragover', handleDragOver);
+        editUploadArea.addEventListener('dragleave', handleDragLeave);
+        editUploadArea.addEventListener('drop', (e) => handleDrop(e, true));
+    }
+
+    // Global Ctrl+V image paste for Add Work and Edit Work
+    document.addEventListener('paste', (e) => {
+        const editModal = document.getElementById('editWorkModal');
+        const addTab = document.getElementById('addContent');
+        const isEditOpen = editModal && !editModal.classList.contains('hidden');
+        const isAddOpen = addTab && !addTab.classList.contains('hidden');
+
+        if (!isEditOpen && !isAddOpen) return;
+
+        const items = e.clipboardData?.items;
+        if (!items) return;
+
+        const imageFiles = [];
+        for (const item of items) {
+            if (item.type && item.type.startsWith('image/')) {
+                const file = item.getAsFile();
+                if (file) imageFiles.push(file);
+            }
+        }
+
+        if (imageFiles.length > 0) {
+            e.preventDefault();
+            processImages(imageFiles, isEditOpen);
+        }
+    });
+}
+
+async function pasteImageFromClipboard(isEdit = false) {
+    try {
+        if (!navigator.clipboard || !navigator.clipboard.read) {
+            showNotification('Use Ctrl+V to paste an image here', 'info');
+            return;
+        }
+        const clipboardItems = await navigator.clipboard.read();
+        const imageFiles = [];
+        for (const item of clipboardItems) {
+            const imgType = item.types.find(t => t.startsWith('image/'));
+            if (imgType) {
+                const blob = await item.getType(imgType);
+                const ext = imgType.split('/')[1] || 'png';
+                const file = new File([blob], `pasted-${Date.now()}.${ext}`, { type: imgType });
+                imageFiles.push(file);
+            }
+        }
+        if (imageFiles.length > 0) {
+            await processImages(imageFiles, isEdit);
+        } else {
+            showNotification('No image found in clipboard', 'warning');
+        }
+    } catch (err) {
+        console.warn('Clipboard image paste failed:', err);
+        showNotification('Press Ctrl+V to paste image', 'info');
     }
 }
+window.pasteImageFromClipboard = pasteImageFromClipboard;
 
 function handleDragOver(e) {
     e.preventDefault();
-    e.currentTarget.classList.add('dragover');
+    e.currentTarget.classList.add('dragover', 'border-indigo-500', 'bg-indigo-50/50');
 }
 
 function handleDragLeave(e) {
     e.preventDefault();
-    e.currentTarget.classList.remove('dragover');
+    e.currentTarget.classList.remove('dragover', 'border-indigo-500', 'bg-indigo-50/50');
 }
 
-function handleDrop(e) {
+function handleDrop(e, isEdit = false) {
     e.preventDefault();
-    e.currentTarget.classList.remove('dragover');
+    e.currentTarget.classList.remove('dragover', 'border-indigo-500', 'bg-indigo-50/50');
     const files = Array.from(e.dataTransfer.files).filter(file => file.type.startsWith('image/'));
-    processImages(files, false);
+    processImages(files, isEdit);
 }
 
 function handleImageUpload(event) {
     const files = Array.from(event.target.files);
     processImages(files, false);
+    event.target.value = '';
 }
 
 function handleEditImageUpload(event) {
     const files = Array.from(event.target.files);
     processImages(files, true);
+    event.target.value = '';
 }
 
 async function processImages(files, isEdit = false) {
@@ -860,6 +924,7 @@ function updateImagePreview() {
     if (!container) return;
 
     if (uploadedImages.length === 0) {
+        container.innerHTML = '';
         container.classList.add('hidden');
         return;
     }
@@ -868,7 +933,9 @@ function updateImagePreview() {
     container.innerHTML = uploadedImages.map((image, index) => `
         <div class="image-item">
             <img src="${image.url}" alt="${image.name}" onclick="viewImage('${image.url}')">
-            <button class="image-remove-btn" onclick="removeImage(${index}, false)">×</button>
+            <button type="button" class="image-remove-btn" title="Remove image" onclick="event.preventDefault(); event.stopPropagation(); removeImage(${index}, false)">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
         </div>
     `).join('');
 }
@@ -889,7 +956,9 @@ function updateEditImagePreview() {
         return `
             <div class="image-item">
                 <img src="${image.url || image}" alt="${image.name || 'Work image'}" onclick="viewImage('${image.url || image}')">
-                <button class="image-remove-btn" onclick="removeImage(${index}, true, ${isExisting})">×</button>
+                <button type="button" class="image-remove-btn" title="Remove image" onclick="event.preventDefault(); event.stopPropagation(); removeImage(${index}, true, ${isExisting})">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
             </div>
         `;
     }).join('');
@@ -1028,6 +1097,11 @@ async function copyImage() {
 function setupKeyboardEventListeners() {
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
+            const calModal = document.getElementById('customCalendarModal');
+            if (calModal && !calModal.classList.contains('hidden')) {
+                closeCustomCalendar();
+                return;
+            }
             // Check image viewer first (highest priority)
             if (!document.getElementById('imageViewerModal').classList.contains('hidden')) {
                 closeImageViewer();
@@ -1514,7 +1588,7 @@ function setupFormHandlers() {
                 assigned_staff_id: matchedStaff ? matchedStaff.id : null,
                 deadline: document.getElementById('workDeadline').value || null,
                 deadline_time: document.getElementById('workDeadlineTime').value || null,
-                priority: document.getElementById('workPriority').value,
+                priority: 'Medium',
                 status: 'Pending',
                 created_by: currentUser,
                 created_by_staff_id: matchedCreator ? matchedCreator.id : null,
@@ -1654,7 +1728,6 @@ function setupFormHandlers() {
                 status: document.getElementById('editWorkStatus').value,
                 deadline: document.getElementById('editWorkDeadline').value || null,
                 deadline_time: document.getElementById('editWorkDeadlineTime').value || null,
-                priority: document.getElementById('editWorkPriority').value,
                 images: allImages
             };
 
@@ -3174,8 +3247,6 @@ function editWork(workId) {
     } else if (typeof selectTimeOption === 'function') {
         selectTimeOption(work.deadline_time || '', 'editWorkDeadlineTimeContainer', true);
     }
-    document.getElementById('editWorkPriority').value = work.priority || 'Medium';
-
     updateEditImagePreview();
     document.getElementById('editWorkModal').classList.remove('hidden');
     document.body.classList.add('overflow-hidden');
@@ -3428,9 +3499,6 @@ function resetForm() {
             }
         });
     }
-
-    const priorityEl = document.getElementById('workPriority');
-    if (priorityEl) priorityEl.value = 'Medium';
 
     document.getElementById('workDeadline').value = '';
     updateDateButtons('', 'workDateButtons');
@@ -3726,9 +3794,186 @@ function updateDateButtons(dateValue, containerId) {
             btn.classList.add('bg-transparent', 'text-gray-500', 'hover:text-gray-900');
         }
     });
+
+    // Update custom calendar display label
+    const displayId = containerId.includes('edit') ? 'editWorkDeadlineDisplay' : 'workDeadlineDisplay';
+    const displayEl = document.getElementById(displayId);
+    if (displayEl) {
+        if (dateValue) {
+            const parts = dateValue.split('-');
+            if (parts.length === 3) {
+                const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                displayEl.textContent = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                displayEl.classList.remove('text-gray-400');
+                displayEl.classList.add('text-gray-800', 'font-semibold');
+            } else {
+                displayEl.textContent = dateValue;
+            }
+        } else {
+            displayEl.textContent = 'Select date';
+            displayEl.classList.add('text-gray-400');
+            displayEl.classList.remove('text-gray-800', 'font-semibold');
+        }
+    }
 }
 
 window.updateDateButtons = updateDateButtons;
+
+// == CUSTOM MODERN CALENDAR PICKER ==
+let customCalendarState = {
+    inputId: null,
+    containerId: null,
+    viewYear: new Date().getFullYear(),
+    viewMonth: new Date().getMonth()
+};
+
+function openCustomCalendar(inputId, containerId) {
+    const input = document.getElementById(inputId);
+    const currentVal = input ? input.value : '';
+
+    const baseDate = currentVal ? (() => {
+        const [y, m, d] = currentVal.split('-').map(Number);
+        return new Date(y, m - 1, d);
+    })() : new Date();
+
+    customCalendarState = {
+        inputId,
+        containerId,
+        viewYear: baseDate.getFullYear(),
+        viewMonth: baseDate.getMonth()
+    };
+
+    let modal = document.getElementById('customCalendarModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'customCalendarModal';
+        modal.className = 'fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs transition-opacity duration-200';
+        modal.onclick = (e) => {
+            if (e.target === modal) closeCustomCalendar();
+        };
+        document.body.appendChild(modal);
+    }
+
+    modal.classList.remove('hidden');
+    renderCustomCalendar();
+}
+
+function closeCustomCalendar() {
+    const modal = document.getElementById('customCalendarModal');
+    if (modal) {
+        modal.classList.add('hidden');
+    }
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+    }
+}
+
+function changeCalendarMonth(delta) {
+    customCalendarState.viewMonth += delta;
+    if (customCalendarState.viewMonth > 11) {
+        customCalendarState.viewMonth = 0;
+        customCalendarState.viewYear++;
+    } else if (customCalendarState.viewMonth < 0) {
+        customCalendarState.viewMonth = 11;
+        customCalendarState.viewYear--;
+    }
+    renderCustomCalendar();
+}
+
+function selectCalendarDate(dateString) {
+    const { inputId, containerId } = customCalendarState;
+    const input = document.getElementById(inputId);
+    if (input) {
+        input.value = dateString;
+        updateDateButtons(dateString, containerId);
+    }
+    closeCustomCalendar();
+}
+
+function renderCustomCalendar() {
+    const modal = document.getElementById('customCalendarModal');
+    if (!modal) return;
+
+    const { viewYear, viewMonth, inputId, containerId } = customCalendarState;
+    const selectedVal = document.getElementById(inputId)?.value || '';
+
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+    const tomorrowStr = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
+
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const firstDayIndex = new Date(viewYear, viewMonth, 1).getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    let daysHtml = '';
+    for (let i = 0; i < firstDayIndex; i++) {
+        daysHtml += `<div></div>`;
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const isSelected = dateStr === selectedVal;
+        const isToday = dateStr === todayStr;
+
+        let btnClass = 'w-9 h-9 mx-auto rounded-xl text-sm font-semibold flex items-center justify-center transition-all cursor-pointer ';
+        if (isSelected) {
+            btnClass += 'bg-indigo-600 text-white shadow-md shadow-indigo-200 scale-105';
+        } else if (isToday) {
+            btnClass += 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-300 hover:bg-indigo-100';
+        } else {
+            btnClass += 'text-gray-700 hover:bg-gray-100 hover:text-indigo-600';
+        }
+
+        daysHtml += `<button type="button" onclick="selectCalendarDate('${dateStr}')" class="${btnClass}">${day}</button>`;
+    }
+
+    modal.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xs overflow-hidden animate-slide-down" onclick="event.stopPropagation()">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3.5 text-white flex items-center justify-between">
+                <button type="button" onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-lg hover:bg-white/20 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <div class="text-sm font-bold tracking-wide">${monthNames[viewMonth]} ${viewYear}</div>
+                <button type="button" onclick="changeCalendarMonth(1)" class="p-1.5 rounded-lg hover:bg-white/20 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+
+            <!-- Weekdays & Days -->
+            <div class="p-4">
+                <div class="grid grid-cols-7 gap-1 mb-2 text-center">
+                    <span class="text-[11px] font-bold text-rose-500">Su</span>
+                    <span class="text-[11px] font-bold text-gray-400">Mo</span>
+                    <span class="text-[11px] font-bold text-gray-400">Tu</span>
+                    <span class="text-[11px] font-bold text-gray-400">We</span>
+                    <span class="text-[11px] font-bold text-gray-400">Th</span>
+                    <span class="text-[11px] font-bold text-gray-400">Fr</span>
+                    <span class="text-[11px] font-bold text-gray-400">Sa</span>
+                </div>
+                <div class="grid grid-cols-7 gap-1">
+                    ${daysHtml}
+                </div>
+            </div>
+
+            <!-- Footer Shortcuts -->
+            <div class="px-4 py-3 bg-gray-50 flex items-center justify-between gap-2">
+                <div class="flex gap-1.5">
+                    <button type="button" onclick="selectCalendarDate('${todayStr}')" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-white shadow-2xs text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer">Today</button>
+                    <button type="button" onclick="selectCalendarDate('${tomorrowStr}')" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-white shadow-2xs text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer">Tomorrow</button>
+                </div>
+                <button type="button" onclick="selectCalendarDate('')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer">Clear</button>
+            </div>
+        </div>
+    `;
+}
+
+window.openCustomCalendar = openCustomCalendar;
+window.closeCustomCalendar = closeCustomCalendar;
+window.changeCalendarMonth = changeCalendarMonth;
+window.selectCalendarDate = selectCalendarDate;
 
 // == UPDATE NOTES MODAL ==
 function showUpdateNotes() {
@@ -3855,6 +4100,14 @@ window.updateEnquiryStatus = updateEnquiryStatus;
 // == GLOBAL ESCAPE HANDLER (FIX Z-ORDER) ==
 document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
+        const calModal = document.getElementById('customCalendarModal');
+        if (calModal && !calModal.classList.contains('hidden')) {
+            closeCustomCalendar();
+            event.stopImmediatePropagation();
+            event.preventDefault();
+            return;
+        }
+
         const imageModal = document.getElementById('imageViewerModal');
 
         // Priority 1: Image Viewer (Highest Z-Index)
