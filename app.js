@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     if (cachedAvatars) {
         try {
             Object.assign(memberAvatars, JSON.parse(cachedAvatars));
-        } catch(e) {}
+        } catch (e) { }
     }
 
     const DEFAULT_INITIAL_STAFF = [
@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             if (Array.isArray(parsed) && parsed.length > 0) {
                 staffList = getSortedStaffList(parsed);
             }
-        } catch(e) {}
+        } catch (e) { }
     }
 
     if (!staffList || staffList.length === 0) {
@@ -240,7 +240,7 @@ function handleEnquirySearch(term) {
 
 function filterEnquiriesByStatus(status) {
     currentEnquiryStatusFilter = status;
-    
+
     // Update active tab buttons
     document.querySelectorAll('.enquiry-status-filter').forEach(btn => {
         btn.classList.remove('bg-violet-600', 'text-white', 'shadow-sm');
@@ -274,9 +274,9 @@ function getFilteredEnquiries() {
             const staff = (e.assigned_staff || '').toLowerCase();
 
             const matches = cName.includes(currentEnquirySearch) ||
-                            desc.includes(currentEnquirySearch) ||
-                            staff.includes(currentEnquirySearch) ||
-                            rawPhone.includes(term);
+                desc.includes(currentEnquirySearch) ||
+                staff.includes(currentEnquirySearch) ||
+                rawPhone.includes(term);
             if (!matches) return false;
         }
 
@@ -336,12 +336,12 @@ function createEnquiryCard(enquiry) {
                 <h3 class="font-bold text-gray-900 text-base leading-tight truncate group-hover:text-violet-600 transition-colors">${enquiry.customer_name}</h3>
                 <p class="text-[11px] text-gray-400 font-medium tracking-wide">
                     ${(() => {
-                        const created = new Date(enquiry.created_at);
-                        if (isNaN(created)) return '';
-                        const now = new Date();
-                        const isToday = now.toDateString() === created.toDateString();
-                        return isToday ? 'Today' : created.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-                    })()}
+            const created = new Date(enquiry.created_at);
+            if (isNaN(created)) return '';
+            const now = new Date();
+            const isToday = now.toDateString() === created.toDateString();
+            return isToday ? 'Today' : created.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        })()}
                 </p>
             </div>
 
@@ -473,19 +473,19 @@ async function deleteEnquiry(enquiryId) {
         .select('customer_name')
         .eq('id', enquiryId)
         .single();
-    
+
     if (error) {
         console.error('Error fetching enquiry for delete:', error);
         return;
     }
 
     deleteEnquiryId = enquiryId;
-    document.getElementById('enquiryDeleteConfirmText').textContent = 
+    document.getElementById('enquiryDeleteConfirmText').textContent =
         `Are you sure you want to delete the enquiry from "${enquiry.customer_name}"? This action cannot be undone.`;
-    
+
     const confirmBtn = document.getElementById('confirmEnquiryDeleteBtn');
     confirmBtn.onclick = () => executeDeleteEnquiry(enquiryId);
-    
+
     document.getElementById('enquiryDeleteConfirmModal').classList.remove('hidden');
 }
 
@@ -2614,7 +2614,7 @@ function filterWorks() {
 
 let currentRenderLimit = 50;
 
-window.loadMoreWorks = function() {
+window.loadMoreWorks = function () {
     currentRenderLimit += 50;
     renderWorks(false);
 };
@@ -2761,7 +2761,7 @@ function createWorkCard(work) {
     const isUnassigned = !staffName || staffName.toLowerCase() === 'unassigned';
 
     // Better Staff Display Logic for Work Cards
-    const staffAvatarHtml = isUnassigned 
+    const staffAvatarHtml = isUnassigned
         ? `<div class="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center ring-2 ring-gray-50 shadow-sm">
              <svg class="w-3 h-3 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg>
            </div>`
@@ -2812,20 +2812,23 @@ function createWorkCard(work) {
     ` : '';
 
     return `
-        <div data-work-id="${work.id}" class="work-card group p-5 bg-white rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-all duration-300 border border-gray-100 min-w-0 flex flex-col h-full ${isOverdueWork ? 'bg-red-50/50 border-red-100' : ''}" onclick="showWorkDetails(${work.id})">
+        <div data-work-id="${work.id}" class="work-card group p-5 bg-white rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-all duration-300 border border-gray-100 min-w-0 flex flex-col h-full" onclick="showWorkDetails(${work.id})">
             
             <div class="flex justify-between items-start mb-2">
-                <span class="text-xs font-semibold tracking-wide uppercase text-gray-500 bg-gray-50 px-2 py-0.5 rounded-md truncate max-w-[60%]">${work.category || 'No Category'}</span>
+                <div class="flex items-center gap-1.5 min-w-0 max-w-[60%]">
+                    ${isOverdueWork ? '<span class="w-2 h-2 rounded-full bg-red-500 animate-pulse flex-shrink-0" title="Overdue"></span>' : ''}
+                    <span class="text-xs font-semibold tracking-wide uppercase text-gray-500 bg-gray-50 px-2 py-0.5 rounded-md truncate">${work.category || 'No Category'}</span>
+                </div>
                 
                  <button class="status-button flex items-center gap-1 pl-2.5 pr-1.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide transition-all ${statusColors[work.status] || 'bg-gray-100 text-gray-700'} ${isUpdating ? 'opacity-50' : `hover:ring-2 hover:ring-offset-1 ${statusRingColors[work.status] || 'hover:ring-gray-200'}`}" 
                         onclick="event.stopPropagation(); ${!isUpdating ? `showStatusDropdown(${work.id}, '${work.status}', this)` : ''}"
                         ${isUpdating ? 'disabled' : ''}>
-                    <span>${isUpdating ? '...' : work.status}</span>
+                    <span>${work.status}</span>
                     ${!isUpdating ? `<svg class="w-3 h-3 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>` : ''}
                 </button>
             </div>
 
-            <h3 class="font-semibold text-gray-800 text-lg leading-snug mb-3 line-clamp-2 ${isOverdueWork ? 'text-red-700' : ''}" title="${work.work_name || 'Untitled Work'}">${work.work_name || 'Untitled Work'}</h3>
+            <h3 class="font-semibold text-gray-900 text-lg leading-snug mb-3 line-clamp-2" title="${work.work_name || 'Untitled Work'}">${work.work_name || 'Untitled Work'}</h3>
 
             <div class="flex flex-wrap items-center gap-y-2 gap-x-3 mb-3">
                 <div class="flex items-center gap-2">
@@ -3049,7 +3052,14 @@ async function changeWorkStatusOnly(workId, newStatus) {
             works[workIndex].updated_at = new Date().toISOString();
         }
 
+        statusUpdateInProgress.delete(workId);
+
         renderWorks();
+        const updatedBadge = document.querySelector(`.work-card[data-work-id="${workId}"] .status-button`);
+        if (updatedBadge) {
+            updatedBadge.classList.add('status-badge-updated');
+            setTimeout(() => updatedBadge.classList.remove('status-badge-updated'), 400);
+        }
         updateStats();
         updateMemberTiles();
         updateMemberTiles();
@@ -3371,11 +3381,11 @@ function formatRelativeTime(dateString) {
         const hours = Math.floor(diffInSeconds / 3600);
         return `${hours}h ago`;
     }
-    
+
     const yesterday = new Date();
     yesterday.setDate(now.getDate() - 1);
     if (yesterday.toDateString() === date.toDateString()) return 'Yesterday';
-    
+
     if (diffInSeconds < 2592000) return `${Math.floor(diffInSeconds / 86400)}d ago`;
 
     return date.toLocaleDateString('en-US', {
@@ -3689,7 +3699,7 @@ function renderStaffSelection(containerId, inputId) {
 
     container.innerHTML = '';
     const sortedStaff = getSortedStaffList(staffList);
-    const activeStaff = (sortedStaff && sortedStaff.length > 0) 
+    const activeStaff = (sortedStaff && sortedStaff.length > 0)
         ? sortedStaff.filter(s => s.is_active !== false).map(s => s.name)
         : ['Irshad', 'Niyas', 'Muhammed', 'Safvan'];
     const staffMembers = activeStaff;
@@ -4290,7 +4300,7 @@ async function refreshStaffList() {
         try {
             localStorage.setItem('memberAvatarsCache', JSON.stringify(memberAvatars));
             localStorage.setItem('staffListCache', JSON.stringify(staffList));
-        } catch(e) {}
+        } catch (e) { }
         updateHeaderUserProfile();
 
         renderLoginProfiles();
@@ -4326,7 +4336,7 @@ function renderLoginProfiles() {
     grid.innerHTML = activeStaff.map(staff => {
         const avatar = staff.avatar || 'default-avatar.jpg';
         const role = staff.role || 'Staff Member';
-        
+
         return `
             <button onclick="animateAndLogin(this, '${staff.name}', '${role}')"
                 class="w-full flex items-center gap-4 p-3 rounded-xl bg-white border border-gray-200 hover:border-indigo-500 hover:shadow-md transition-all duration-300 group cursor-pointer">
@@ -4442,7 +4452,7 @@ function resetStaffForm() {
     if (form) form.reset();
     document.getElementById('staffFormId').value = '';
     document.getElementById('staffFormAvatarData').value = '';
-    
+
     const preview = document.getElementById('staffFormAvatarPreview');
     const fallback = document.getElementById('staffFormAvatarFallback');
     if (preview) {
@@ -4482,7 +4492,7 @@ function handleStaffAvatarFileChange(e) {
     if (file) {
         pendingStaffAvatarFile = file;
         const reader = new FileReader();
-        reader.onload = function(evt) {
+        reader.onload = function (evt) {
             updateStaffAvatarPreview(evt.target.result);
         };
         reader.readAsDataURL(file);
@@ -4510,7 +4520,7 @@ async function saveStaffMember(e) {
             try {
                 const fileExt = pendingStaffAvatarFile.name.split('.').pop();
                 const fileName = `avatar_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
-                
+
                 const { data: uploadData, error: uploadErr } = await sb.storage
                     .from('staff-avatars')
                     .upload(fileName, pendingStaffAvatarFile, { cacheControl: '3600', upsert: true });
@@ -4581,7 +4591,7 @@ function editStaffMember(id) {
     document.getElementById('staffFormName').value = staff.name;
     // role field removed
     document.getElementById('staffFormAvatarData').value = staff.avatar || '';
-    
+
     updateStaffAvatarPreview(staff.avatar || '');
 
     const titleSpan = document.getElementById('staffFormTitle')?.querySelector('span');
@@ -4693,10 +4703,10 @@ function renderStaffManagementList() {
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                     </button>
                     <button onclick="toggleStaffActive('${s.id}')" title="${isActive ? 'Deactivate Member' : 'Activate Member'}" class="p-2 ${isActive ? 'text-amber-600 bg-amber-50/80 hover:bg-amber-600 hover:text-white' : 'text-emerald-600 bg-emerald-50/80 hover:bg-emerald-600 hover:text-white'} rounded-xl transition-all shadow-2xs active:scale-90">
-                        ${isActive 
-                            ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>'
-                            : '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
-                        }
+                        ${isActive
+                ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>'
+                : '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
+            }
                     </button>
                     <button onclick="deleteStaffMember('${s.id}', '${s.name}')" title="Delete Member" class="p-2 text-rose-600 bg-rose-50/80 hover:bg-rose-600 hover:text-white rounded-xl transition-all shadow-2xs active:scale-90">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>

@@ -281,6 +281,41 @@ textarea {
     }
 }
 
+@keyframes statusBadgeSlide {
+    0% {
+        opacity: 0.4;
+        transform: translateY(-3px);
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.18);
+    }
+
+    60% {
+        opacity: 1;
+        transform: translateY(0);
+        box-shadow: 0 0 0 5px rgba(99, 102, 241, 0);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+        box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+    }
+}
+
+.status-badge-updated {
+    animation: statusBadgeSlide 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.work-card-leaving {
+    opacity: 0 !important;
+    transform: scale(0.96) translateY(-6px) !important;
+    transition: opacity 0.2s ease, transform 0.2s ease !important;
+    pointer-events: none;
+}
+
+.status-option-modern:active {
+    transform: scale(0.97);
+}
+
 .status-popover-header {
     display: flex;
     justify-content: space-between;

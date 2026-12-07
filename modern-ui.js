@@ -115,25 +115,58 @@ function showModernStatusModal(workId, currentStatus, buttonElement) {
     }, 100);
 }
 
-// == HANDLE STATUS CHANGE WITH LOADING ==
+// == HANDLE STATUS CHANGE WITH SMOOTH ANIMATION ==
 async function handleStatusChange(workId, newStatus, element) {
     if (statusUpdateInProgress.has(workId)) return;
 
     // Skip if same status
     const work = works.find(w => w.id === workId);
     if (work && work.status === newStatus) {
-        // Just close popover
         document.querySelectorAll('.status-popover').forEach(popover => popover.remove());
         return;
     }
-
-    // Show loading
-    showLoadingOverlay('Updating status...');
 
     // Close popover
     document.querySelectorAll('.status-popover').forEach(popover => popover.remove());
 
     statusUpdateInProgress.add(workId);
+    const prevStatus = work ? work.status : null;
+    const prevUpdatedAt = work ? work.updated_at : null;
+
+    // Check if the card will leave the current filtered view
+    const willLeaveView =
+        (currentWorkViewMode === 'active' && ['Delivery', 'Unpaid', 'Completed'].includes(newStatus)) ||
+        (currentWorkViewMode === 'delivery' && newStatus !== 'Delivery') ||
+        (currentWorkViewMode === 'unpaid' && newStatus !== 'Unpaid') ||
+        (currentWorkViewMode === 'completed' && newStatus !== 'Completed');
+
+    const cardEl = document.querySelector(`.work-card[data-work-id="${workId}"]`);
+    if (willLeaveView && cardEl) {
+        cardEl.classList.add('work-card-leaving');
+        await new Promise(r => setTimeout(r, 200));
+    }
+
+    // Optimistic UI update
+    const workIndex = works.findIndex(w => w.id === workId);
+    if (workIndex !== -1) {
+        works[workIndex].status = newStatus;
+        works[workIndex].updated_at = new Date().toISOString();
+    }
+
+    statusUpdateInProgress.delete(workId);
+    renderWorks();
+
+    if (!willLeaveView) {
+        const updatedBadge = document.querySelector(`.work-card[data-work-id="${workId}"] .status-button`);
+        if (updatedBadge) {
+            updatedBadge.classList.add('status-badge-updated');
+            setTimeout(() => updatedBadge.classList.remove('status-badge-updated'), 400);
+        }
+    }
+
+    updateStats();
+    updateMemberTiles();
+    updateRecentActivity();
 
     try {
         const { error } = await sb
@@ -143,22 +176,8 @@ async function handleStatusChange(workId, newStatus, element) {
 
         if (error) throw error;
 
-        const workIndex = works.findIndex(w => w.id === workId);
-        if (workIndex !== -1) {
-            works[workIndex].status = newStatus;
-            works[workIndex].updated_at = new Date().toISOString();
-        }
-
-        // Update UI
-        renderWorks();
-        updateStats();
-        updateMemberTiles();
-        updateRecentActivity();
-
-        hideLoadingOverlay();
         showNotification(`Status updated to ${newStatus}`, 'success');
 
-        const work = works.find(w => w.id === workId);
         if (work) {
             showBrowserNotification('Status Updated', {
                 body: `"${work.work_name}" is now ${newStatus}`,
@@ -168,7 +187,10 @@ async function handleStatusChange(workId, newStatus, element) {
 
     } catch (error) {
         console.error('Error updating work status:', error);
-        hideLoadingOverlay();
+        if (workIndex !== -1 && prevStatus !== null) {
+            works[workIndex].status = prevStatus;
+            works[workIndex].updated_at = prevUpdatedAt;
+        }
         showNotification('Failed to update status', 'error');
         await refreshWorks();
     } finally {
