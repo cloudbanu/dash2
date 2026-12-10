@@ -1,10 +1,16 @@
-const CACHE_NAME = 'work-manager-cache-v5';
+const CACHE_NAME = 'work-manager-cache-v7';
 const urlsToCache = [
   './',
   './index.html',
-  './app.js',
   './modern-ui.css',
   './modern-ui.js',
+  './js/config.js',
+  './js/search.js',
+  './js/tools.js',
+  './js/enquiries.js',
+  './js/staff.js',
+  './js/works.js',
+  './js/main.js',
   './logo.png',
   './manifest.json'
 ];

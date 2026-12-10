@@ -23,6 +23,18 @@ textarea {
     -webkit-touch-callout: default !important;
 }
 
+/* Remove spinner arrows on any number inputs */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
 /* Custom Scrollbar Styles */
 ::-webkit-scrollbar {
     width: 6px;

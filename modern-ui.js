@@ -152,6 +152,12 @@ async function handleStatusChange(workId, newStatus, element) {
         works[workIndex].status = newStatus;
         works[workIndex].updated_at = new Date().toISOString();
     }
+    if (!completedWorksLoaded) {
+        if (prevStatus !== 'Completed' && newStatus === 'Completed') completedWorksCount++;
+        else if (prevStatus === 'Completed' && newStatus !== 'Completed') completedWorksCount = Math.max(0, completedWorksCount - 1);
+    } else {
+        completedWorksCount = works.filter(w => w.status === 'Completed').length;
+    }
 
     statusUpdateInProgress.delete(workId);
     renderWorks();
