@@ -763,9 +763,6 @@ function updateMemberTiles() {
 
     if (currentWorkViewMode === 'active') {
         baseWorks = works.filter(w => w.status !== 'Completed' && w.status !== 'Unpaid' && w.status !== 'Delivery');
-        if (currentActiveSubFilter !== 'all') {
-            baseWorks = baseWorks.filter(w => w.status === currentActiveSubFilter);
-        }
     } else if (currentWorkViewMode === 'delivery') {
         baseWorks = works.filter(w => w.status === 'Delivery');
     } else if (currentWorkViewMode === 'unpaid') {
@@ -835,91 +832,6 @@ function resetMemberFilterToAll() {
     });
 }
 
-function setActiveSubFilter(status) {
-    currentActiveSubFilter = status;
-    updateActiveSubFilterUI();
-    renderWorks();
-    updateMemberTiles();
-}
-
-function updateActiveSubFilterUI() {
-    const bar = document.getElementById('activeSubFilterBar');
-    if (!bar) return;
-
-    if (currentWorkViewMode !== 'active') {
-        bar.classList.add('hidden');
-        return;
-    }
-    bar.classList.remove('hidden');
-
-    const stages = ['all', 'Pending', 'Proof', 'Outsource'];
-    const activeStyles = {
-        all: ['bg-gray-900', 'text-white', 'shadow-2xs'],
-        Pending: ['bg-orange-500', 'text-white', 'shadow-2xs'],
-        Proof: ['bg-purple-600', 'text-white', 'shadow-2xs'],
-        Outsource: ['bg-blue-600', 'text-white', 'shadow-2xs']
-    };
-    const inactiveBadgeStyles = {
-        all: ['bg-gray-100', 'text-gray-700'],
-        Pending: ['bg-orange-100', 'text-orange-700'],
-        Proof: ['bg-purple-100', 'text-purple-700'],
-        Outsource: ['bg-blue-100', 'text-blue-700']
-    };
-
-    // Compute counts for current member / search / category / creator
-    let activeBase = works.filter(w => w.status !== 'Completed' && w.status !== 'Unpaid' && w.status !== 'Delivery');
-    if (currentSearchTerm) {
-        activeBase = activeBase.filter(w => getWorkSearchScore(w, currentSearchTerm) > 0);
-    }
-    if (currentFilters.member !== 'all') {
-        activeBase = activeBase.filter(w => w.assigned_staff === currentFilters.member);
-    }
-    if (currentFilters.category !== 'all') {
-        activeBase = activeBase.filter(w => w.category === currentFilters.category);
-    }
-    if (currentFilters.creator !== 'all') {
-        activeBase = activeBase.filter(w => w.created_by === currentFilters.creator);
-    }
-
-    const stageCounts = {
-        all: activeBase.length,
-        Pending: activeBase.filter(w => w.status === 'Pending').length,
-        Proof: activeBase.filter(w => w.status === 'Proof').length,
-        Outsource: activeBase.filter(w => w.status === 'Outsource').length
-    };
-
-    stages.forEach(st => {
-        const btn = document.getElementById(`subFilter-${st}`);
-        const badge = document.getElementById(`subCount-${st}`);
-        if (!btn) return;
-        const isSelected = currentActiveSubFilter === st;
-
-        btn.classList.remove(
-            'bg-gray-900', 'bg-orange-500', 'bg-purple-600', 'bg-blue-600',
-            'text-white', 'shadow-2xs', 'bg-white', 'border', 'border-gray-200', 'text-gray-600'
-        );
-
-        const dot = btn.querySelector('.rounded-full.w-2');
-        if (isSelected) {
-            btn.classList.add(...activeStyles[st]);
-            if (dot) dot.classList.add('bg-white');
-            if (badge) {
-                badge.classList.remove(...inactiveBadgeStyles[st]);
-                badge.classList.add('bg-white/20', 'text-white');
-            }
-        } else {
-            btn.classList.add('bg-white', 'border', 'border-gray-200', 'text-gray-600');
-            if (dot) dot.classList.remove('bg-white');
-            if (badge) {
-                badge.classList.remove('bg-white/20', 'text-white');
-                badge.classList.add(...inactiveBadgeStyles[st]);
-            }
-        }
-
-        if (badge) badge.textContent = isWorksLoaded ? stageCounts[st] : '...';
-    });
-}
-
 function setWorkViewMode(mode) {
     currentWorkViewMode = mode;
     localStorage.setItem('selectedWorkViewMode', mode);
@@ -951,7 +863,6 @@ function setWorkViewMode(mode) {
     }
 
     updateWorkViewTabsUI();
-    updateActiveSubFilterUI();
     renderWorks();
     updateMemberTiles();
 }
@@ -1302,9 +1213,6 @@ function filterWorks() {
     // Handle view mode filter first
     if (currentWorkViewMode === 'active') {
         filteredWorks = filteredWorks.filter(work => work.status !== 'Completed' && work.status !== 'Unpaid' && work.status !== 'Delivery');
-        if (currentActiveSubFilter !== 'all') {
-            filteredWorks = filteredWorks.filter(work => work.status === currentActiveSubFilter);
-        }
     } else if (currentWorkViewMode === 'delivery') {
         filteredWorks = filteredWorks.filter(work => work.status === 'Delivery');
     } else if (currentWorkViewMode === 'unpaid') {
@@ -1440,9 +1348,8 @@ function renderWorks(resetLimit = true) {
     // == UPDATE DOM ==
     container.innerHTML = worksToRender.map(work => createWorkCard(work)).join('');
 
-    // Ensure staff counts and sub-filter counts are updated based on the current view mode
+    // Ensure staff counts are updated based on the current view mode
     updateMemberTiles();
-    updateActiveSubFilterUI();
 
     // Add Load More Button
     if (filteredWorks.length > currentRenderLimit) {

@@ -30,7 +30,6 @@ let works = [];
 let isWorksLoaded = false;
 let completedWorksLoaded = false;
 let completedWorksLoadPromise = null;
-let currentActiveSubFilter = 'all';
 let categories = [];
 let staffList = [];
 let enquiries = [];

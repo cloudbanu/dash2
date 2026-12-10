@@ -1,4 +1,4 @@
-const CACHE_NAME = 'work-manager-cache-v7';
+const CACHE_NAME = 'work-manager-cache-v8';
 const urlsToCache = [
   './',
   './index.html',

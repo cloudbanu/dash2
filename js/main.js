@@ -65,7 +65,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     renderLoginProfiles();
     renderMemberTiles();
     if (typeof updateWorkViewTabsUI === 'function') updateWorkViewTabsUI();
-    if (typeof updateActiveSubFilterUI === 'function') updateActiveSubFilterUI();
 
     if (savedUser && savedRole) {
         currentUser = savedUser;
@@ -381,7 +380,6 @@ window.clearAllFilters = clearAllFilters;
 window.selectMemberTile = selectMemberTile;
 window.toggleFilters = toggleFilters;
 window.setWorkViewMode = setWorkViewMode;
-window.setActiveSubFilter = setActiveSubFilter;
 window.goToWorksWithFilter = goToWorksWithFilter;
 window.selectStatusFilter = selectStatusFilter;
 window.selectCategoryFilter = selectCategoryFilter;
