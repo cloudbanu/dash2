@@ -1534,10 +1534,6 @@ function createWorkCard(work) {
                         </button>
                     ` : ''}
                     
-                    <button onclick="event.stopPropagation(); window.duplicateWork(${work.id})" class="text-gray-400 hover:text-violet-600 p-1.5 transition-colors" title="Duplicate Work">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                    </button>
-
                     <button onclick="event.stopPropagation(); window.editWork(${work.id})" class="text-gray-400 hover:text-indigo-600 p-1.5 transition-colors" title="Edit Work">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                     </button>
@@ -1760,7 +1756,17 @@ function showWorkDetails(workId) {
              <!-- Metadata Footer -->
              <div class="flex items-center justify-between text-xs text-gray-400 pt-2 px-1">
                  <div><span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mr-1">Added by</span><span class="font-medium text-gray-700">${work.created_by}</span></div>
-                 <div>${formatRelativeTime(work.created_at)}</div>
+                 <div class="flex items-center gap-2.5">
+                     <button type="button" onclick="closeWorkDetailsModal(); duplicateWork(${work.id});"
+                         class="inline-flex items-center gap-1 text-xs font-medium text-gray-400 hover:text-indigo-600 transition-colors cursor-pointer" title="Duplicate Work">
+                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                         </svg>
+                         <span>Duplicate</span>
+                     </button>
+                     <span>•</span>
+                     <span>${formatRelativeTime(work.created_at)}</span>
+                 </div>
              </div>
 
              <div class="flex gap-2 pt-4 border-t border-gray-100 mt-2">
@@ -1774,13 +1780,6 @@ function showWorkDetails(workId) {
                      </button>
                  ` : ''}
 
-                <button onclick="closeWorkDetailsModal(); duplicateWork(${work.id});" 
-                        class="px-3 py-2 bg-violet-50 text-violet-700 border border-violet-100 rounded-xl hover:bg-violet-100 transition-colors flex items-center justify-center gap-1.5 font-medium shadow-sm" title="Duplicate Work">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                    </svg>
-                    <span>Repeat</span>
-                </button>
                 <button onclick="closeWorkDetailsModal(); editWork(${work.id});" 
                         class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 font-medium shadow-md shadow-blue-200">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
